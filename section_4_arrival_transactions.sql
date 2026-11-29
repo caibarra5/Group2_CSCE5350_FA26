@@ -1,7 +1,3 @@
--- Transaction 1: This transaction simulates the arrival of a shipment
--- from a wholesaler truck to a warehouse.
-
-begin;
 
 -- Create the purchase order.
 insert into purchase_order (
@@ -27,6 +23,11 @@ where order_id = 4;
 update wholesaler_shipment
 set status = 'in transit'
 where shipment_id = 4;
+
+-- Transaction 1: This transaction simulates the arrival of a shipment
+-- from a wholesaler truck to a warehouse.
+
+begin;
 
 -- Record the arrival of the shipment.
 update purchase_order
@@ -54,10 +55,6 @@ select * from item where item_id = 16;
 rollback;
 
 -------------------------------------------------------------------------------------------------------------------
--- Transaction 2: This transaction simulates the arrival of a shipment
--- to a customer from a small parcel carrier.
-
-begin;
 
 -- Identify and reserve an existing item in the warehouse.
 update item
@@ -104,6 +101,11 @@ where item_id = 8;
 update customer_order
 set status = 'in transit'
 where order_id = 4;
+
+-- Transaction 2: This transaction simulates the arrival of a shipment
+-- to a customer from a small parcel carrier.
+
+begin;
 
 -- Deliver the item to the customer.
 update item
