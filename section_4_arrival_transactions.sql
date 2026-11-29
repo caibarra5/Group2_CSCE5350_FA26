@@ -39,7 +39,7 @@ insert into item (
     16, 1, 4, 1, 'in stock'
 );
 
-commit;
+rollback;
 
 -- This transaction simulates the arrival of a shipment to a customer from a small parcel carrier
 begin;
@@ -80,4 +80,4 @@ set status = 'delivered',
     delivery_date = '2026-11-18'
 where order_id = 4;
 
-commit;
+rollback;
