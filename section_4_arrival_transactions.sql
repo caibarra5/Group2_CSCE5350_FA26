@@ -1,55 +1,27 @@
--- This transaction simulates the arrival of a shipment from a wholesaler truck to a warehouse
+-- This transaction simulates the fulfillment of a customer order
 begin;
 
-insert into purchase_order (
-    order_id, date_order_placed, status, wholesaler_id,
-    warehouse_id, amount_paid
-) values (
-    4, '2026-11-10', 'sent', 1, 1, 15.00
-);
+-- Identify the available item
+select *
+from item
+where item_id = 16
+    and warehouse_id = 1
+    and status = 'in stock';
 
-insert into wholesaler_shipment (
-    shipment_id, order_id, status, wholesaler_id,
-    warehouse_id, pickup_address, truck_id
-) values (
-    4, 4, 'sent', 1, 1, '10 wholesaler1 road', 1
-);
-
-update purchase_order
-set status = 'in transit'
-where order_id = 4;
-
-update wholesaler_shipment
-set status = 'in transit'
-where shipment_id = 4;
-
-update purchase_order
-set status = 'arrived',
-    delivery_date = '2026-11-14'
-where order_id = 4;
-
-update wholesaler_shipment
-set status = 'arrived',
-    arrival_date = '2026-11-14'
-where shipment_id = 4;
-
-insert into item (
-    item_id, product_id, purchase_order_id, warehouse_id, status
-) values (
-    16, 1, 4, 1, 'in stock'
-);
-
-rollback;
-
--- This transaction simulates the arrival of a shipment to a customer from a small parcel carrier
-begin;
-
+-- Create the customer order
 insert into customer_order (
     order_id, date_order_placed, status, warehouse_id, customer_id
 ) values (
     4, '2026-11-16', 'reserved', 1, 1
 );
 
+-- Reserve the item
+update item
+set status = 'reserved'
+where item_id = 16
+    and status = 'in stock';
+
+-- Create the customer shipment
 insert into customer_shipment (
     shipment_id, customer_order_id, customer_id,
     carrier_vehicle_id, warehouse_id
@@ -57,20 +29,31 @@ insert into customer_shipment (
     4, 4, 1, 1, 1
 );
 
+-- Associate the item with the shipment
+update item
+set customer_shipment_id = 4
+where item_id = 16;
+
+-- Hand the item over to the carrier
 update item
 set status = 'shipped',
-    warehouse_id = null,
-    customer_shipment_id = 4
+    warehouse_id = null
 where item_id = 16;
 
 update customer_order
 set status = 'shipped'
 where order_id = 4;
 
+-- Shipment is in transit
 update customer_order
 set status = 'in transit'
 where order_id = 4;
 
+update item
+set status = 'in transit'
+where item_id = 16;
+
+-- Deliver the item
 update item
 set status = 'sold'
 where item_id = 16;
