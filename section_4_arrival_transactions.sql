@@ -53,7 +53,7 @@ select * from item where item_id = 16;
 
 rollback;
 
-
+-------------------------------------------------------------------------------------------------------------------
 -- Transaction 2: This transaction simulates the arrival of a shipment
 -- to a customer from a small parcel carrier.
 
