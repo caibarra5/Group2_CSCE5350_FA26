@@ -1,5 +1,7 @@
+-- this is the group role for all customer users
 create role customer_user nologin;
 
+-- this is one demo customer
 create role customer_demo login password 'customer_pass_123';
 
 grant customer_user to customer_demo;
